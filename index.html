@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSA Analyzer — Quản Lý &amp; Phân Tích Đề Luyện TSA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/tailwind.config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =================================================================== -->
+  <!-- VIEW 1: DASHBOARD (CHỌN ĐỀ THEO NGUỒN ĐỀ)                           -->
+  <!-- =================================================================== -->
+  <div id="dashboardPage" class="min-h-screen flex flex-col">
+    <!-- Dashboard Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="target" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">TSA Analyzer</h1>
+            <p class="text-xs text-slate-500">Thư viện đề luyện &amp; phân tích lỗi sai TSA</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnDashCloud"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition-colors cursor-pointer"
+          >
+            <span class="cloud-dot w-2 h-2 rounded-full bg-slate-400"></span>
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            <span class="cloud-label">Cloud</span>
+          </button>
+
+          <button
+            id="btnManageSources"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+          >
+            <i data-lucide="folders" class="w-4 h-4"></i>
+            <span>Quản lý nguồn</span>
+          </button>
+
+          <button
+            id="btnAddSource"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+          >
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+            <span>Thêm nguồn đề</span>
+          </button>
+
+          <button
+            id="btnDashNewTest"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tạo đề mới</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Main -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Top Summary KPIs -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Tổng số đề đã lưu</span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="dashKpiTotalTests" class="text-2xl font-bold text-slate-900 mt-1.5">0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Số nguồn đề</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="dashKpiTotalSources" class="text-2xl font-bold text-slate-900 mt-1.5">3</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">TB đúng Phần Toán</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="dashKpiAvgToan" class="text-2xl font-bold text-emerald-600 mt-1.5">0 <span class="text-sm font-medium text-slate-400">/ 40</span></p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">TB đúng Phần Khoa học</span>
+            <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+              <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="dashKpiAvgKhoaHoc" class="text-2xl font-bold text-violet-600 mt-1.5">0 <span class="text-sm font-medium text-slate-400">/ 40</span></p>
+        </div>
+      </section>
+
+      <!-- Dashboard View Switcher & Filters -->
+      <section class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200">
+            <button
+              id="btnDashViewGrid"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-xs cursor-pointer flex items-center gap-1.5"
+            >
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span>Danh sách đề</span>
+            </button>
+            <button
+              id="btnDashViewProgress"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1.5"
+            >
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span>Tiến độ tổng</span>
+            </button>
+          </div>
+
+          <!-- Source Quick Filter Pills -->
+          <div id="dashSourcePills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="relative w-full sm:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="dashSearchInput"
+            type="text"
+            placeholder="Tìm tên đề (VD: TSA 01)..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      </section>
+
+      <!-- Source Sections Container -->
+      <section id="dashSourcesContainer" class="space-y-6">
+        <!-- Rendered by JS -->
+      </section>
+
+      <!-- Dashboard Overall Progress Chart Panel -->
+      <section id="dashProgressPanel" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <h2 class="text-base font-bold text-slate-900">Biểu đồ tiến độ điểm số qua các đề</h2>
+            </div>
+            <select
+              id="dashProgressSourceFilter"
+              class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+            >
+              <option value="all">Tất cả nguồn đề</option>
+            </select>
+          </div>
+          <div class="relative h-72">
+            <canvas id="dashProgressChart"></canvas>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Tổng hợp 7 nhóm lỗi Toán (tất cả đề)</h3>
+            <div class="relative h-72">
+              <canvas id="dashGlobalMathErrChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Tổng hợp 6 nhóm lỗi Khoa học (tất cả đề)</h3>
+            <div class="relative h-72">
+              <canvas id="dashGlobalSciErrChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- VIEW 2: TEST WORKSPACE (PHÂN TÍCH CHI TIẾT 1 ĐỀ)                    -->
+  <!-- =================================================================== -->
+  <div id="workspacePage" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            id="btnBackToDashboard"
+            type="button"
+            title="Quay lại danh sách chọn đề"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Chọn đề</span>
+          </button>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- Multi-test Switcher -->
+              <select
+                id="testSwitcher"
+                aria-label="Chuyển nhanh đề thi"
+                class="text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-lg px-2 py-1 max-w-[160px] sm:max-w-[200px] truncate focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              ></select>
+
+              <!-- Source Selector for Current Test -->
+              <select
+                id="testSourceSelect"
+                aria-label="Nguồn của đề đang mở"
+                title="Đổi nguồn đề"
+                class="text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 rounded-lg px-2 py-1 max-w-[120px] truncate focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              ></select>
+
+              <button
+                id="btnNewTest"
+                type="button"
+                title="Tạo đề TSA mới"
+                class="p-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                id="btnDeleteTest"
+                type="button"
+                title="Xóa đề đang chọn"
+                class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 mt-0.5">
+              <input
+                id="testNameInput"
+                type="text"
+                value="Đề TSA số 01"
+                aria-label="Tên đề thi"
+                class="text-xs font-medium text-slate-700 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none py-0.5 w-44 sm:w-56 transition-colors"
+                placeholder="Đổi tên đề (VD: Đề TSA 01)..."
+              />
+              <span id="saveIndicator" class="text-[11px] text-emerald-600 font-medium opacity-0 transition-opacity duration-300">
+                Đã lưu
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnOpenCloudModal"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition-colors cursor-pointer"
+          >
+            <span class="cloud-dot w-2 h-2 rounded-full bg-slate-400"></span>
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            <span class="cloud-label">Cloud</span>
+          </button>
+
+          <button
+            id="btnOpenAiModal"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 transition-colors cursor-pointer"
+          >
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Nhập mã từ AI (C2)</span>
+          </button>
+
+          <button
+            id="btnPreviewTable"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+          >
+            <i data-lucide="table-2" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Xem bảng</span>
+          </button>
+
+          <button
+            id="btnExportExcel"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer"
+          >
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Xuất Excel</span>
+          </button>
+
+          <button
+            id="btnResetSection"
+            type="button"
+            title="Đặt lại dữ liệu đề hiện tại"
+            class="inline-flex items-center justify-center p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Section Switcher & Mode Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200" role="tablist">
+          <button
+            id="tabToan"
+            type="button"
+            role="tab"
+            class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer"
+          >
+            Phần Toán (40)
+          </button>
+          <button
+            id="tabKhoaHoc"
+            type="button"
+            role="tab"
+            class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer"
+          >
+            Phần Khoa học (8 chùm)
+          </button>
+          <button
+            id="tabTongQuan"
+            type="button"
+            role="tab"
+            class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Thống kê</span>
+          </button>
+        </div>
+
+        <div id="quickModeWrapper" class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer select-none shadow-xs">
+            <input id="quickCycleToggle" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer" />
+            <span class="font-medium">Click nhanh đổi trạng thái</span>
+            <span class="text-xs text-slate-400 hidden md:inline">(Chưa làm → Đúng → Sai)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- MATH VIEW (40 QUESTIONS)                                        -->
+      <!-- =============================================================== -->
+      <div id="mathWorkspaceView" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Color Legend & 40-Question Grid -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+              <span class="text-sm font-semibold text-slate-700">Chỉ thị màu sắc:</span>
+              <div class="flex items-center gap-2.5 sm:gap-3">
+                <button type="button" data-filter="unmarked" title="Lọc câu chưa làm" class="filter-pill flex items-center gap-1.5 group cursor-pointer">
+                  <span id="countUnmarked" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center group-hover:ring-2 group-hover:ring-slate-300 transition-all">40</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Chưa làm</span>
+                </button>
+                <button type="button" data-filter="correct" title="Lọc câu đúng" class="filter-pill flex items-center gap-1.5 group cursor-pointer">
+                  <span id="countCorrect" class="w-9 h-9 rounded-full bg-emerald-200/80 text-emerald-800 font-semibold text-sm flex items-center justify-center group-hover:ring-2 group-hover:ring-emerald-300 transition-all">0</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Đúng</span>
+                </button>
+                <button type="button" data-filter="wrong" title="Lọc câu sai" class="filter-pill flex items-center gap-1.5 group cursor-pointer">
+                  <span id="countWrong" class="w-9 h-9 rounded-full bg-rose-200/80 text-rose-800 font-semibold text-sm flex items-center justify-center group-hover:ring-2 group-hover:ring-rose-300 transition-all">0</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Sai</span>
+                </button>
+                <button type="button" data-filter="flagged" title="Lọc câu đánh dấu xem lại" class="filter-pill flex items-center gap-1.5 group cursor-pointer">
+                  <span id="countFlagged" class="w-9 h-9 rounded-full bg-white border-2 border-amber-400 text-amber-700 font-semibold text-sm flex items-center justify-center group-hover:ring-2 group-hover:ring-amber-200 transition-all">0</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Xem lại</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="btnClearFilter"
+              type="button"
+              class="hidden text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md cursor-pointer"
+            >
+              Hiện tất cả
+            </button>
+          </div>
+
+          <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2.5 sm:gap-3 justify-items-center"></div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-3">
+              <span>Tỷ lệ đúng: <strong id="accuracyRate" class="text-slate-800">0%</strong></span>
+              <span>•</span>
+              <span>Đã phân loại lỗi: <strong id="categorizedWrongCount" class="text-slate-800">0</strong>/<span id="totalWrongRef">0</span> câu sai</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400">
+              <span>Phím tắt:</span>
+              <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">1</kbd> Đúng
+              <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">2</kbd> Sai
+              <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">←/→</kbd> Chuyển câu
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Selected Math Question Analysis Panel -->
+        <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <span id="detailBadge" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base bg-slate-200 text-slate-700 ring-2 ring-rose-500 ring-offset-2">
+                1
+              </span>
+              <div>
+                <h2 id="detailTitle" class="text-base font-bold text-slate-900">Câu 1 — Phần Toán</h2>
+                <p class="text-xs text-slate-500">Chọn trạng thái, chủ đề và lỗi sai bên dưới</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button id="btnPrevQ" type="button" title="Câu trước (←)" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="btnNextQ" type="button" title="Câu tiếp theo (→)" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
+                1. Trạng thái câu hỏi (C1)
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-set-status="correct" class="status-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Đúng</span>
+                </button>
+                <button type="button" data-set-status="wrong" class="status-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="x-circle" class="w-4 h-4"></i>
+                  <span>Sai</span>
+                </button>
+                <button type="button" data-set-status="unmarked" class="status-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                  <span>Chưa làm</span>
+                </button>
+              </div>
+
+              <button id="btnToggleFlag" type="button" class="mt-2.5 w-full py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                <span id="flagBtnText">Đánh dấu xem lại (viền vàng)</span>
+              </button>
+            </div>
+
+            <div>
+              <label for="topicSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                2. Chủ đề
+              </label>
+              <select
+                id="topicSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow cursor-pointer"
+              ></select>
+              <input
+                id="topicCustomInput"
+                type="text"
+                placeholder="Nhập tên chủ đề khác..."
+                class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow"
+              />
+            </div>
+
+            <div>
+              <label for="errorTypeSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                3. Phân loại lỗi sai
+              </label>
+              <select
+                id="errorTypeSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow cursor-pointer"
+              >
+                <option value="">-- Chưa chọn / Không có lỗi --</option>
+                <option value="Chưa chắc kiến thức">1. Chưa chắc kiến thức</option>
+                <option value="Đọc hoặc chọn lọc sai dữ kiện (phân tích đề chưa chuẩn)">2. Đọc hoặc chọn lọc sai dữ kiện (phân tích đề chưa chuẩn)</option>
+                <option value="Xây dựng mô hình chưa đúng">3. Xây dựng mô hình chưa đúng</option>
+                <option value="Chọn phương pháp chưa phù hợp">4. Chọn phương pháp chưa phù hợp</option>
+                <option value="Suy luận thiếu chặt chẽ">5. Suy luận thiếu chặt chẽ</option>
+                <option value="Sai tính toán hoặc thao tác">6. Sai tính toán hoặc thao tác</option>
+                <option value="Phân bố thời gian chưa hợp lí">7. Phân bố thời gian chưa hợp lí</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="noteInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                4. Ghi chú &amp; Rút kinh nghiệm
+              </label>
+              <textarea
+                id="noteInput"
+                rows="3"
+                placeholder="Ghi lại bẫy đề, công thức cần nhớ hoặc hướng giải nhanh hơn..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- SCIENCE VIEW (8 CLUSTERS I -> VIII, EACH WITH 5 QUESTIONS)      -->
+      <!-- =============================================================== -->
+      <div id="scienceWorkspaceView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: 8 Science Clusters Grid (I -> VIII) -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+          <!-- Science Summary Indicator Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+              <span class="text-sm font-semibold text-slate-700">Tổng 40 câu (8 chùm):</span>
+              <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-1.5">
+                  <span id="sciCountUnmarked" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center">40</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Chưa làm</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="sciCountCorrect" class="w-9 h-9 rounded-full bg-emerald-200/80 text-emerald-800 font-semibold text-sm flex items-center justify-center">0</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Đúng</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="sciCountWrong" class="w-9 h-9 rounded-full bg-rose-200/80 text-rose-800 font-semibold text-sm flex items-center justify-center">0</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Sai</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="sciCountFlagged" class="w-9 h-9 rounded-full bg-white border-2 border-amber-400 text-amber-700 font-semibold text-sm flex items-center justify-center">0</span>
+                  <span class="text-xs text-slate-500 hidden sm:inline">Chùm xem lại</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8 Cluster Cards Grid -->
+          <div id="scienceClusterGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-3">
+              <span>Tỷ lệ đúng: <strong id="sciAccuracyRate" class="text-slate-800">0%</strong></span>
+              <span>•</span>
+              <span>Đã ghi chủ đề: <strong id="sciTopicFilledCount" class="text-slate-800">0</strong>/8 chùm</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400">
+              <span>Phím tắt:</span>
+              <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">1–5</kbd> Đổi câu 1–5
+              <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-600">←/→</kbd> Chuyển chùm
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Selected Science Cluster Detail Panel -->
+        <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <span id="sciDetailBadge" class="w-11 h-11 rounded-xl flex items-center justify-center font-extrabold text-base bg-violet-100 text-violet-800 ring-2 ring-violet-500 ring-offset-2">
+                I
+              </span>
+              <div>
+                <h2 id="sciDetailTitle" class="text-base font-bold text-slate-900">Chùm I — Phần Khoa học</h2>
+                <p id="sciDetailSubtitle" class="text-xs text-slate-500">Câu 1 đến câu 5 · Chọn đúng/sai, chủ đề và lỗi sai</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button id="btnPrevCluster" type="button" title="Chùm trước (←)" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="btnNextCluster" type="button" title="Chùm tiếp theo (→)" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- 1. 5 Questions Selector -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  1. Đúng / Sai trong 5 câu
+                </label>
+                <span id="sciClusterScorePill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  0/5 đúng
+                </span>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-3.5">
+                <div id="sciFiveCircles" class="flex items-center justify-between sm:justify-around gap-2">
+                  <!-- 5 circles rendered by JS -->
+                </div>
+                <p class="text-[11px] text-slate-400 text-center mt-2.5">
+                  Bấm vào từng câu để đổi trạng thái: <span class="text-slate-600 font-medium">Chưa làm</span> → <span class="text-emerald-600 font-medium">Đúng</span> → <span class="text-rose-600 font-medium">Sai</span>
+                </p>
+                <div class="mt-2.5 pt-2.5 border-t border-slate-200/70 flex items-center justify-center gap-2">
+                  <button id="btnSciAllCorrect" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 cursor-pointer">
+                    Đúng cả 5
+                  </button>
+                  <button id="btnSciAllWrong" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 cursor-pointer">
+                    Sai cả 5
+                  </button>
+                  <button id="btnSciReset5" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+                    Đặt lại
+                  </button>
+                </div>
+              </div>
+
+              <button id="btnSciToggleFlag" type="button" class="mt-2.5 w-full py-2 px-3 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                <span id="sciFlagBtnText">Đánh dấu xem lại chùm này (viền vàng)</span>
+              </button>
+            </div>
+
+            <!-- 2. Topic Input -->
+            <div>
+              <label for="sciTopicInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                2. Chủ đề chùm câu hỏi
+              </label>
+              <input
+                id="sciTopicInput"
+                type="text"
+                list="sciTopicSuggestions"
+                placeholder="VD: Khí lí tưởng, Mạ điện Au, Mô hình bơm cơ học..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-shadow"
+              />
+              <datalist id="sciTopicSuggestions"></datalist>
+            </div>
+
+            <!-- 3. Science Error Types (Multi-select chips) -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                  3. Phân loại lỗi sai (có thể chọn nhiều)
+                </label>
+                <button id="btnSciClearErrors" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-600 cursor-pointer">
+                  Bỏ chọn hết
+                </button>
+              </div>
+              <div id="sciErrorChips" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- 6 error toggle buttons rendered by JS -->
+              </div>
+            </div>
+
+            <!-- 4. Cluster Notes -->
+            <div>
+              <label for="sciNoteInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                4. Ghi chú &amp; Rút kinh nghiệm chùm này
+              </label>
+              <textarea
+                id="sciNoteInput"
+                rows="3"
+                placeholder="Ghi lại ý chính thí nghiệm, bẫy đồ thị hoặc kiến thức cần ôn lại..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-shadow resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- ANALYTICS / OVERVIEW VIEW (FOR CURRENT TEST + PROGRESS)         -->
+      <!-- =============================================================== -->
+      <section id="analyticsView" class="hidden space-y-6">
+        <!-- Progress Across All Saved Tests -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <h2 class="text-base font-bold text-slate-900">Tiến độ qua các đề đã lưu</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <select
+                id="analyticsSourceFilter"
+                class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              >
+                <option value="all">Tất cả nguồn</option>
+              </select>
+              <span id="totalTestsBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">1 đề đã lưu</span>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="progressChartAll"></canvas>
+          </div>
+        </div>
+
+        <!-- Phần Toán -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+              <h2 id="analyticsToanHeading" class="text-base font-bold text-slate-900">Thống kê Phần Toán (40 câu)</h2>
+            </div>
+            <span id="toanAccBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">Tỷ lệ đúng: 0%</span>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Số câu đúng</p>
+              <p id="kpiToanScore" class="text-xl font-bold text-emerald-600 mt-1">0 / 40</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Số câu sai</p>
+              <p id="kpiToanWrong" class="text-xl font-bold text-rose-600 mt-1">0</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Chưa làm</p>
+              <p id="kpiToanUnmarked" class="text-xl font-bold text-slate-700 mt-1">40</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Lỗi sai nhiều nhất (Toán)</p>
+              <p id="kpiToanTopError" class="text-xs font-bold text-rose-600 mt-1.5 line-clamp-2">Chưa có dữ liệu</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="border border-slate-100 rounded-xl p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Phân bố 7 nhóm lỗi sai — Phần Toán</h3>
+              <div class="relative h-72">
+                <canvas id="errorChartToan"></canvas>
+              </div>
+            </div>
+            <div class="border border-slate-100 rounded-xl p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Top chủ đề sai nhiều — Phần Toán</h3>
+              <div class="relative h-72">
+                <canvas id="topicChartToan"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phần Khoa học (8 Chùm) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-violet-600"></span>
+              <h2 id="analyticsKhoaHocHeading" class="text-base font-bold text-slate-900">Thống kê Phần Khoa học (8 chùm · 40 câu)</h2>
+            </div>
+            <span id="khAccBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700">Tỷ lệ đúng: 0%</span>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Số câu đúng</p>
+              <p id="kpiKhoaHocScore" class="text-xl font-bold text-emerald-600 mt-1">0 / 40</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Số câu sai</p>
+              <p id="kpiKhoaHocWrong" class="text-xl font-bold text-rose-600 mt-1">0</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Chưa làm</p>
+              <p id="kpiKhoaHocUnmarked" class="text-xl font-bold text-slate-700 mt-1">40</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+              <p class="text-xs font-medium text-slate-500">Lỗi sai nhiều nhất (Khoa học)</p>
+              <p id="kpiKhoaHocTopError" class="text-xs font-bold text-rose-600 mt-1.5 line-clamp-2">Chưa có dữ liệu</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="border border-slate-100 rounded-xl p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Phân bố 6 nhóm lỗi sai — Phần Khoa học (theo số chùm)</h3>
+              <div class="relative h-72">
+                <canvas id="errorChartKhoaHoc"></canvas>
+              </div>
+            </div>
+            <div class="border border-slate-100 rounded-xl p-4">
+              <h3 class="text-sm font-bold text-slate-800 mb-3">Số câu sai theo từng chùm (I → VIII)</h3>
+              <div class="relative h-72">
+                <canvas id="topicChartKhoaHoc"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CREATE / EDIT TEST                                           -->
+  <!-- =================================================================== -->
+  <div id="testFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="testFormModalTitle" class="text-base font-bold text-slate-900">Tạo đề TSA mới</h3>
+        <button id="btnCloseTestFormModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="modalTestNameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Tên đề thi
+          </label>
+          <input
+            id="modalTestNameInput"
+            type="text"
+            placeholder="VD: Đề TSA 01, Đề thi thử lần 2..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="modalTestSourceSelect" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Nguồn đề
+          </label>
+          <select
+            id="modalTestSourceSelect"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+          ></select>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btnCancelTestForm" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Hủy
+        </button>
+        <button id="btnSubmitTestForm" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs cursor-pointer">
+          Tạo đề
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CREATE / EDIT SOURCE                                         -->
+  <!-- =================================================================== -->
+  <div id="sourceFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="sourceFormModalTitle" class="text-base font-bold text-slate-900">Thêm nguồn đề mới</h3>
+        <button id="btnCloseSourceModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="modalSourceNameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Tên nguồn đề
+          </label>
+          <input
+            id="modalSourceNameInput"
+            type="text"
+            placeholder="VD: HOCMAI, LAB, AECK, Đề Bách Khoa, Mapstudy..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Màu nhận diện
+          </label>
+          <div id="sourceColorPicker" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btnCancelSourceModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Hủy
+        </button>
+        <button id="btnSubmitSourceModal" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs cursor-pointer">
+          Lưu nguồn đề
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: MANAGE SOURCES (XEM / SỬA / XÓA NGUỒN ĐỀ BẤT KÌ)             -->
+  <!-- =================================================================== -->
+  <div id="manageSourcesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="folders" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Quản lý nguồn đề</h3>
+            <p class="text-xs text-slate-500">Thêm, đổi tên hoặc xóa bất kỳ nguồn đề nào</p>
+          </div>
+        </div>
+        <button id="btnCloseManageSources" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="manageSourcesList" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btnManageAddSource" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+          <i data-lucide="folder-plus" class="w-4 h-4"></i>
+          <span>Thêm nguồn mới</span>
+        </button>
+        <button id="btnCloseManageSourcesFooter" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: DELETE SOURCE CONFIRMATION (CHUYỂN ĐỀ HOẶC XÓA LUÔN)         -->
+  <!-- =================================================================== -->
+  <div id="deleteSourceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Xóa nguồn đề</h3>
+        </div>
+        <button id="btnCloseDeleteSourceModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p id="deleteSourceDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+
+        <!-- Options when source contains tests -->
+        <div id="deleteSourceOptionsBox" class="hidden space-y-3">
+          <label id="deleteSourceMoveOption" class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50/70 cursor-pointer">
+            <input type="radio" name="deleteSourceMode" value="move" checked class="mt-0.5 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+            <div class="flex-1 space-y-2">
+              <p class="text-xs sm:text-sm font-semibold text-slate-800">Giữ lại các đề &amp; chuyển sang nguồn khác</p>
+              <select
+                id="deleteSourceTargetSelect"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              ></select>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-rose-200 hover:border-rose-300 bg-rose-50/50 cursor-pointer">
+            <input id="deleteSourcePurgeRadio" type="radio" name="deleteSourceMode" value="delete_tests" class="mt-0.5 text-rose-600 focus:ring-rose-500 cursor-pointer" />
+            <div class="flex-1">
+              <p class="text-xs sm:text-sm font-semibold text-rose-700">Xóa luôn nguồn này và toàn bộ đề bên trong</p>
+              <p class="text-[11px] text-rose-600/80 mt-0.5">Hành động này không thể hoàn tác nếu chưa sao lưu.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btnCancelDeleteSource" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Hủy
+        </button>
+        <button id="btnConfirmDeleteSource" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-xs cursor-pointer">
+          Xác nhận xóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CLOUD SYNC & BACKUP                                          -->
+  <!-- =================================================================== -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Lưu trữ Cloud (Google Sheets) &amp; Sao lưu</h3>
+            <p class="text-xs text-slate-500">Đồng bộ danh sách đề và nguồn đề giữa máy tính và điện thoại</p>
+          </div>
+        </div>
+        <button id="btnCloseCloudModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="space-y-3">
+          <div>
+            <label for="cloudUrlInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              1. Google Apps Script Web App URL
+            </label>
+            <input
+              id="cloudUrlInput"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+
+          <div>
+            <label for="cloudSecretInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              2. Mã bảo mật (SECRET_KEY trong Code.gs)
+            </label>
+            <input
+              id="cloudSecretInput"
+              type="password"
+              placeholder="VD: TSA2026"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer select-none">
+            <input id="cloudAutoSyncCheckbox" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4 cursor-pointer" />
+            <span>Tự động lưu lên Cloud mỗi khi chỉnh sửa</span>
+          </label>
+
+          <p id="cloudFeedback" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btnSaveAndSyncCloud" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white hover:bg-sky-700 shadow-xs cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Lưu &amp; Đồng bộ 2 chiều</span>
+            </button>
+
+            <button id="btnPullFromCloud" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+              <span>Tải từ Cloud</span>
+            </button>
+
+            <button id="btnDisconnectCloud" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">
+              <span>Ngắt kết nối</span>
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Sao lưu &amp; Khôi phục ngoại tuyến (.json)</p>
+          <p class="text-xs text-slate-500">Xuất toàn bộ nguồn đề và đề đã làm thành 1 file dự phòng hoặc khôi phục lại khi cần.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnExportBackupJson" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Tải file sao lưu (.json)</span>
+            </button>
+
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Khôi phục từ file (.json)</span>
+              <input id="importBackupJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
+        <button id="btnCloseCloudFooter" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: C2 AI CODE IMPORT                                            -->
+  <!-- =================================================================== -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Nhập mã tự động từ Gemini / ChatGPT (C2)</h3>
+            <p class="text-xs text-slate-500">Hỗ trợ cả Phần Toán (40 câu) và Phần Khoa học (tự động chia 40 câu vào 8 chùm I → VIII)</p>
+          </div>
+        </div>
+        <button id="btnCloseAiModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Bước 1: Copy Prompt quy chuẩn gửi cho Gemini / GPT</span>
+            <button id="btnCopyPrompt" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Prompt</span>
+            </button>
+          </div>
+          <pre id="aiPromptTemplate" class="text-[11px] leading-relaxed text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 overflow-x-auto whitespace-pre-wrap max-h-40"></pre>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="aiCodeInput" class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Bước 2: Dán đoạn mã JSON từ AI vào đây
+            </label>
+            <button id="btnFillSampleJson" type="button" class="text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer">
+              Chèn dữ liệu mẫu để thử
+            </button>
+          </div>
+          <textarea
+            id="aiCodeInput"
+            rows="7"
+            placeholder='{"section": "toan", "items": [{"stt": 1, "status": "D"}, {"stt": 2, "status": "S"}]}'
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
+          ></textarea>
+          <p id="aiImportError" class="hidden mt-1.5 text-xs text-rose-600 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btnCancelAiModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Đóng
+        </button>
+        <button id="btnApplyAiCode" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 shadow-xs cursor-pointer">
+          Áp dụng vào bảng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: TABLE PREVIEW                                                -->
+  <!-- =================================================================== -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="previewTitle" class="text-base font-bold text-slate-900">Xem trước bảng tổng hợp Excel</h3>
+          <p id="previewSubtitle" class="text-xs text-slate-500">Định dạng chuẩn để xuất Excel</p>
+        </div>
+        <button id="btnClosePreviewModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-auto flex-1">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead id="previewTableHead"></thead>
+          <tbody id="previewTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">File Excel sẽ gồm 2 sheet: Phần Toán (40 câu) và Phần Khoa học (8 chùm I → VIII).</span>
+        <div class="flex items-center gap-2">
+          <button id="btnClosePreviewFooter" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+            Đóng
+          </button>
+          <button id="btnExportFromPreview" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">
+            Tải file Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: RESET CONFIRMATION                                           -->
+  <!-- =================================================================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Đặt lại dữ liệu đề hiện tại?</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Bạn muốn xóa toàn bộ đánh dấu của phần đang mở hay cả hai phần Toán &amp; Khoa học của đề này?
+          </p>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">
+          Hủy
+        </button>
+        <button id="btnResetCurrent" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 cursor-pointer">
+          Xóa phần hiện tại
+        </button>
+        <button id="btnResetAll" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
+          Xóa cả 2 phần
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
+    <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Thông báo</span>
+  </div>
+
+  <!-- Thứ tự nạp script: config -> state -> utils -> storage -> cloud -> modules -> app -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/science.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/workspace.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
