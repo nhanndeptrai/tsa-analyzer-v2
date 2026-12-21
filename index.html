@@ -465,8 +465,23 @@
             </div>
 
             <div>
+              <label for="mathLevelSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                2. Mức độ
+              </label>
+              <select
+                id="mathLevelSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow cursor-pointer"
+              >
+                <option value="">-- Chọn mức độ --</option>
+                <option value="Mức 1">Mức 1</option>
+                <option value="Mức 2">Mức 2</option>
+                <option value="Mức 3">Mức 3</option>
+              </select>
+            </div>
+
+            <div>
               <label for="topicSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                2. Chủ đề
+                3. Chủ đề
               </label>
               <select
                 id="topicSelect"
@@ -482,7 +497,7 @@
 
             <div>
               <label for="errorTypeSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                3. Phân loại lỗi sai
+                4. Phân loại lỗi sai
               </label>
               <select
                 id="errorTypeSelect"
@@ -501,7 +516,7 @@
 
             <div>
               <label for="noteInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                4. Ghi chú &amp; Rút kinh nghiệm
+                5. Ghi chú &amp; Rút kinh nghiệm
               </label>
               <textarea
                 id="noteInput"
@@ -625,10 +640,26 @@
               </button>
             </div>
 
-            <!-- 2. Topic Input -->
+            <!-- 2. Subject Select -->
+            <div>
+              <label for="sciSubjectSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                2. Môn học
+              </label>
+              <select
+                id="sciSubjectSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-shadow cursor-pointer"
+              >
+                <option value="">-- Chọn môn --</option>
+                <option value="Lí">Lí</option>
+                <option value="Hóa">Hóa</option>
+                <option value="Sinh">Sinh</option>
+              </select>
+            </div>
+
+            <!-- 3. Topic Input -->
             <div>
               <label for="sciTopicInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                2. Chủ đề chùm câu hỏi
+                3. Chủ đề chùm câu hỏi
               </label>
               <input
                 id="sciTopicInput"
@@ -644,7 +675,7 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                  3. Phân loại lỗi sai (có thể chọn nhiều)
+                  4. Phân loại lỗi sai (có thể chọn nhiều)
                 </label>
                 <button id="btnSciClearErrors" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-600 cursor-pointer">
                   Bỏ chọn hết
@@ -658,7 +689,7 @@
             <!-- 4. Cluster Notes -->
             <div>
               <label for="sciNoteInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                4. Ghi chú &amp; Rút kinh nghiệm chùm này
+                5. Ghi chú &amp; Rút kinh nghiệm chùm này
               </label>
               <textarea
                 id="sciNoteInput"

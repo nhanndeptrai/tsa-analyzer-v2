@@ -53,7 +53,11 @@ function renderMathGrid() {
 
     btn.className = `q-circle w-10 h-10 sm:w-11 sm:h-11 rounded-full text-sm flex items-center justify-center cursor-pointer relative ${colorCls} ${flagCls} ${selectedCls} ${dimCls}`;
 
-    if (item.topic || item.error || item.note) {
+    if (item.level) {
+      btn.title = `Câu ${item.stt} — ${item.level}`;
+    }
+
+    if (item.level || item.topic || item.error || item.note) {
       const dot = document.createElement('span');
       dot.className = 'absolute -bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-indigo-500 ring-1 ring-white';
       btn.appendChild(dot);
@@ -149,6 +153,21 @@ function renderMathDetail() {
     topicSelect.value = '__other__';
     topicCustomInput.classList.remove('hidden');
     topicCustomInput.value = currentTopic;
+  }
+
+  const levelSelect = document.getElementById('mathLevelSelect');
+  if (levelSelect) {
+    levelSelect.value = item.level || '';
+    if (!levelSelect.dataset.bound) {
+      levelSelect.dataset.bound = '1';
+      levelSelect.addEventListener('change', (e) => {
+        const active = getActiveTest();
+        if (!active) return;
+        active.sections.toan[uiState.selectedMathIdx].level = e.target.value;
+        saveCurrentTest(true);
+        renderMathGrid();
+      });
+    }
   }
 
   document.getElementById('errorTypeSelect').value = item.error || '';

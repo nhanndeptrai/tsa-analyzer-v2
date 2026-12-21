@@ -52,6 +52,23 @@ function renderScienceGrid() {
     const startQ = idx * 5 + 1;
     const endQ = idx * 5 + 5;
 
+    const subjColorMap = {
+      'Lí': 'bg-sky-100 text-sky-700',
+      'Hóa': 'bg-amber-100 text-amber-700',
+      'Sinh': 'bg-emerald-100 text-emerald-700',
+    };
+    const subjBadgeHtml = cluster.subject
+      ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${subjColorMap[cluster.subject] || 'bg-slate-100 text-slate-600'}">${escapeHtml(cluster.subject)}</span>`
+      : '';
+
+    const scoreBadgeCls = cDone === 0
+      ? 'bg-slate-100 text-slate-500'
+      : cCorrect >= 4
+        ? 'bg-emerald-100 text-emerald-800'
+        : cCorrect === 3
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-rose-100 text-rose-700';
+
     const topRow = document.createElement('div');
     topRow.className = 'flex items-start justify-between gap-2';
     topRow.innerHTML = `
@@ -61,10 +78,13 @@ function renderScienceGrid() {
         </span>
         <div class="min-w-0">
           <p class="text-xs font-bold text-slate-900 truncate">${cluster.topic ? escapeHtml(cluster.topic) : `<span class="text-slate-400 font-medium">Chưa nhập chủ đề</span>`}</p>
-          <p class="text-[11px] text-slate-400">Câu ${startQ}–${endQ}</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <p class="text-[11px] text-slate-400">Câu ${startQ}–${endQ}</p>
+            ${subjBadgeHtml}
+          </div>
         </div>
       </div>
-      <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${cDone === 0 ? 'bg-slate-100 text-slate-500' : cWrong === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-50 text-rose-700'}">
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${scoreBadgeCls}">
         ${cCorrect}/5
       </span>
     `;
@@ -197,6 +217,21 @@ function renderScienceDetail() {
   document.getElementById('sciFlagBtnText').textContent = cluster.flagged
     ? 'Đã đánh dấu xem lại chùm này (bấm để bỏ)'
     : 'Đánh dấu xem lại chùm này (viền vàng)';
+
+  const subjSelect = document.getElementById('sciSubjectSelect');
+  if (subjSelect) {
+    subjSelect.value = cluster.subject || '';
+    if (!subjSelect.dataset.bound) {
+      subjSelect.dataset.bound = '1';
+      subjSelect.addEventListener('change', (e) => {
+        const active = getActiveTest();
+        if (!active) return;
+        active.sections.khoahoc[uiState.selectedSciIdx].subject = e.target.value;
+        saveCurrentTest(true);
+        renderScienceGrid();
+      });
+    }
+  }
 
   refreshScienceTopicSuggestions();
   document.getElementById('sciTopicInput').value = cluster.topic || '';

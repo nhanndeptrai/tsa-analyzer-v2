@@ -6,6 +6,7 @@ function buildMathSheet(test) {
   const rows = list.map((q) => ({
     STT: q.stt,
     'Sai/Đúng': getStatusLabel(q.status),
+    'Mức độ': q.level || '',
     'Chủ đề': q.topic || '',
     'Phân loại': q.error || '',
     'Ghi chú': q.note || '',
@@ -24,9 +25,9 @@ function buildMathSheet(test) {
     ['Thống kê 7 nhóm lỗi sai', 'Số câu'],
     ...MATH_ERROR_TYPES.map((err) => [err, list.filter((q) => q.error === err).length]),
   ];
-  XLSX.utils.sheet_add_aoa(ws, summaryAoa, { origin: 'G1' });
+  XLSX.utils.sheet_add_aoa(ws, summaryAoa, { origin: 'H1' });
   ws['!cols'] = [
-    { wch: 6 }, { wch: 12 }, { wch: 26 }, { wch: 46 }, { wch: 36 }, { wch: 4 }, { wch: 48 }, { wch: 12 },
+    { wch: 6 }, { wch: 12 }, { wch: 10 }, { wch: 26 }, { wch: 46 }, { wch: 36 }, { wch: 4 }, { wch: 48 }, { wch: 12 },
   ];
   return ws;
 }
@@ -38,6 +39,7 @@ function buildScienceSheet(test) {
     const cWrong = c.questions.filter((s) => s === 'wrong').length;
     return {
       'Chùm': c.roman,
+      'Môn': c.subject || '',
       'Chủ đề': c.topic || '',
       'Câu 1': getStatusLabel(c.questions[0]),
       'Câu 2': getStatusLabel(c.questions[1]),
@@ -66,7 +68,7 @@ function buildScienceSheet(test) {
   ];
   XLSX.utils.sheet_add_aoa(ws, summaryAoa, { origin: 'A12' });
   ws['!cols'] = [
-    { wch: 10 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
+    { wch: 10 }, { wch: 10 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 },
     { wch: 11 }, { wch: 10 }, { wch: 42 }, { wch: 36 },
   ];
   return ws;

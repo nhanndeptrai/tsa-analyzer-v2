@@ -3,6 +3,7 @@ function createEmptyMathSection() {
     stt: i + 1,
     status: 'unmarked',
     flagged: false,
+    level: '',
     topic: '',
     error: '',
     note: '',
@@ -13,6 +14,7 @@ function createEmptyScienceSection() {
   return ROMAN_NUMERALS.map((roman, i) => ({
     index: i + 1,
     roman,
+    subject: '',
     topic: '',
     flagged: false,
     questions: ['unmarked', 'unmarked', 'unmarked', 'unmarked', 'unmarked'],
@@ -146,6 +148,7 @@ function normalizeScienceSection(rawKh) {
       return {
         index: i + 1,
         roman,
+        subject: typeof item.subject === 'string' ? item.subject : '',
         topic: typeof item.topic === 'string' ? item.topic : '',
         flagged: Boolean(item.flagged),
         questions: qs.map((s) => (['correct', 'wrong', 'unmarked'].includes(s) ? s : 'unmarked')),
@@ -175,6 +178,7 @@ function normalizeScienceSection(rawKh) {
       return {
         index: cIdx + 1,
         roman,
+        subject: '',
         topic: topics.join(', '),
         flagged,
         questions: qs,
@@ -194,6 +198,7 @@ function normalizeMathSection(rawToan) {
       stt: i + 1,
       status: ['correct', 'wrong', 'unmarked'].includes(q.status) ? q.status : 'unmarked',
       flagged: Boolean(q.flagged),
+      level: typeof q.level === 'string' ? q.level : '',
       topic: typeof q.topic === 'string' ? q.topic : '',
       error: typeof q.error === 'string' ? q.error : '',
       note: typeof q.note === 'string' ? q.note : '',

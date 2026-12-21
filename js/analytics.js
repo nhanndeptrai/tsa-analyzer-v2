@@ -163,7 +163,10 @@ function renderAnalytics() {
     },
   });
 
-  const clusterLabels = sciClusters.map((c) => c.topic ? `${c.roman}: ${c.topic.slice(0, 14)}${c.topic.length > 14 ? '…' : ''}` : `Chùm ${c.roman}`);
+  const clusterLabels = sciClusters.map((c) => {
+    const subj = c.subject ? `[${c.subject}] ` : '';
+    return c.topic ? `${c.roman} ${subj}${c.topic.slice(0, 12)}${c.topic.length > 12 ? '…' : ''}` : `Chùm ${c.roman}${c.subject ? ' (' + c.subject + ')' : ''}`;
+  });
   const clusterWrongCounts = sciClusters.map((c) => c.questions.filter((s) => s === 'wrong').length);
 
   const sTopCtx = document.getElementById('topicChartKhoaHoc').getContext('2d');
@@ -183,7 +186,8 @@ function renderAnalytics() {
           callbacks: {
             title: (items) => {
               const c = sciClusters[items[0].dataIndex];
-              return `Chùm ${c.roman}${c.topic ? ' — ' + c.topic : ''}`;
+              const subj = c.subject ? ` (${c.subject})` : '';
+              return `Chùm ${c.roman}${subj}${c.topic ? ' — ' + c.topic : ''}`;
             },
           },
         },
